@@ -4,7 +4,7 @@
 // Every path is relative to the service worker's own folder, so the app works
 // at the root of a site and under a sub-path such as /meridian/.
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `meridian-${VERSION}`;
 const SHELL = [
   "./",

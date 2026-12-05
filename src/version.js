@@ -2,4 +2,4 @@
 // @ts-check
 // Must match package.json "version" (a unit test checks it).
 
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.1.1";
