@@ -1,0 +1,5 @@
+dist/
+.cert/
+.claude/
+*-test-*/
+.chrome-profile*/

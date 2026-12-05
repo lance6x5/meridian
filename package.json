@@ -1,0 +1,14 @@
+{
+  "name": "meridian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Time zone and meeting planner: find shared working hours across places, and share the time as text or a calendar file.",
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "scripts": {
+    "serve": "node scripts/serve.mjs --open",
+    "test": "node --test \"tests/unit/**/*.test.js\" && node scripts/typecheck.mjs && node scripts/test-browser.mjs",
+    "typecheck": "node scripts/typecheck.mjs"
+  }
+}

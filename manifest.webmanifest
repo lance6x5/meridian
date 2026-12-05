@@ -1,0 +1,13 @@
+{
+  "name": "Meridian: time zone meeting planner",
+  "short_name": "Meridian",
+  "description": "Find the hours when people in different time zones can meet, and share the time as text or a calendar file.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5fb",
+  "theme_color": "#4f3fd1",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

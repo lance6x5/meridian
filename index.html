@@ -1,0 +1,162 @@
+<!-- Meridian · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="Meridian finds the hours when people in different time zones can meet, and shares the time as text or a calendar file.">
+  <meta name="theme-color" content="#0d1220" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f5fb" media="(prefers-color-scheme: light)">
+  <title>Meridian · Time zone meeting planner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to the planner</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <circle cx="24" cy="24" r="20" class="logo-ring"></circle>
+        <path d="M24 4 A20 20 0 0 1 24 44 Z" class="logo-half"></path>
+        <line x1="24" y1="4" x2="24" y2="44" class="logo-line"></line>
+      </svg>
+      <div>
+        <h1>Meridian</h1>
+        <p class="tagline">Find the hours everyone can meet</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="select-field">
+        <span>Theme</span>
+        <select id="theme">
+          <option value="system">Match system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label class="select-field">
+        <span>Clock</span>
+        <select id="clock">
+          <option value="12">12-hour</option>
+          <option value="24">24-hour</option>
+        </select>
+      </label>
+      <button type="button" id="sound" class="btn ghost" aria-pressed="false">Sound off</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section class="card" aria-labelledby="places-title">
+      <div class="card-head">
+        <h2 id="places-title">Places</h2>
+        <span id="places-count" class="muted small"></span>
+      </div>
+      <div class="search">
+        <label for="zone-search" class="field-label">Add a place</label>
+        <input id="zone-search" type="text" role="combobox" autocomplete="off" spellcheck="false"
+          aria-autocomplete="list" aria-expanded="false" aria-controls="zone-results" placeholder="Search a city or region">
+        <ul id="zone-results" class="zone-results" role="listbox" aria-label="Matching time zones" hidden></ul>
+        <p id="zone-hint" class="muted small" aria-live="polite"></p>
+      </div>
+      <div id="places-empty" class="empty">
+        <p><strong>No places yet.</strong> Add two or more to find a time that suits everyone.</p>
+        <button type="button" id="places-try" class="btn">Try London and New York</button>
+      </div>
+      <ol id="places" class="places" aria-label="Places on the timeline"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="when-title">
+      <div class="card-head">
+        <h2 id="when-title">When</h2>
+      </div>
+      <div class="when-row">
+        <label class="field">
+          <span id="date-label" class="field-label">Meeting date</span>
+          <input id="date" type="date">
+        </label>
+        <label class="field">
+          <span class="field-label">Length</span>
+          <select id="duration">
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="90">1 hour 30 minutes</option>
+            <option value="120">2 hours</option>
+          </select>
+        </label>
+      </div>
+      <ul id="warnings" class="warnings" role="status" hidden></ul>
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="card-head">
+        <h2 id="chart-title">Working hours</h2>
+      </div>
+      <p class="summary" aria-live="polite">
+        <span id="shared-line" class="shared-line" hidden>
+          <span class="shared-count"><span id="shared-hours" data-value="0">0.0</span> h</span>
+          <span id="shared-text"></span>
+        </span>
+      </p>
+      <div id="chart-empty" class="empty">
+        <div class="skeleton" aria-hidden="true"></div>
+        <p>Your timeline appears here once you add a place.</p>
+      </div>
+      <div id="chart" class="chart" hidden></div>
+      <ul id="chart-legend" class="legend" hidden>
+        <li><span class="swatch band-swatch" aria-hidden="true"></span>Working hours of that place</li>
+        <li><span class="swatch shared-swatch" aria-hidden="true"></span>Everyone is in working hours</li>
+        <li><span class="swatch now-swatch" aria-hidden="true"></span>Now</li>
+        <li><span class="swatch pick-swatch" aria-hidden="true"></span>Selected time</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="slots-title">
+      <div class="card-head">
+        <h2 id="slots-title">Best meeting times</h2>
+      </div>
+      <p id="slots-note" class="note" hidden></p>
+      <p id="slots-empty" class="empty-line" hidden></p>
+      <ol id="slots" class="slots" aria-label="Ranked meeting times"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="share-title">
+      <div class="card-head">
+        <h2 id="share-title">Share</h2>
+      </div>
+      <p id="share-when" class="muted small" aria-live="polite"></p>
+      <label class="field">
+        <span class="field-label">Meeting title</span>
+        <input id="title" type="text" maxlength="120" value="Meeting">
+      </label>
+      <label class="field">
+        <span class="field-label">Invite text, in each person's local time</span>
+        <textarea id="invite" rows="9" readonly spellcheck="false"></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" id="copy" class="btn">Copy invite text</button>
+        <button type="button" id="ics" class="btn ghost">Download calendar file (.ics)</button>
+      </div>
+      <p id="share-status" class="status" role="status"></p>
+      <details class="preview">
+        <summary>Preview the calendar file</summary>
+        <pre id="ics-preview" tabindex="0"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p id="offline-note" class="muted small">Everything stays on this device. Nothing is sent anywhere.</p>
+    <p id="version" class="muted small"></p>
+  </footer>
+
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
