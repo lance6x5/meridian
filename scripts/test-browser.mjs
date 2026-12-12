@@ -394,8 +394,12 @@ async function main() {
       return `${file}, DTSTART ${stamp}`;
     });
 
-    await check("saved state: after a reload the places, date, clock and theme are kept", async () => {
+    await check("saved state: after a reload the places, date, clock, theme and meeting title are kept", async () => {
+      await cdp.evaluate(`(() => { const t = document.getElementById("title"); t.focus(); t.select(); })()`);
+      await typeText("Quarterly planning");
+      await waitFor(`JSON.parse(localStorage.getItem("meridian.v1")).title === "Quarterly planning"`, "title saved");
       await cdp.send("Page.reload", { ignoreCache: true });
+      await waitFor(`document.getElementById("title").value === "Quarterly planning"`, "title kept");
       await waitFor(`${count("#places li.place")} === 2`, "two places");
       await waitFor(`document.getElementById("date").value === "2026-01-15"`, "date kept");
       await waitFor(`document.getElementById("clock").value === "24"`, "clock kept");

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 — 2026-12-11
+- The meeting title you type is now shown again after you reload or reopen the page. It was always saved, but the field went back to "Meeting".
+
 ## 0.2.0 — 2026-12-11
 - A new look, set like an antique atlas. Pages are map-paper cream with navy ink, framed like map plates, over a faint grid of meridians and parallels, with a compass rose at the top.
 - Places read like an atlas index: each name in a classic serif, a dotted leader to its local time, and its zone and offset underneath.

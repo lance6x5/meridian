@@ -161,6 +161,8 @@ function applyTheme(animate = true) {
 function renderTop() {
   $("theme").value = S.theme;
   $("clock").value = S.clock;
+  const title = /** @type {HTMLInputElement} */ ($("title"));
+  if (document.activeElement !== title && title.value !== S.title) title.value = S.title;
   const sound = $("sound");
   sound.setAttribute("aria-pressed", String(S.sound));
   $("sound-label").textContent = S.sound ? "Sound on" : "Sound off";
