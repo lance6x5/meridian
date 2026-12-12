@@ -15,7 +15,7 @@ $mime = @{
   ".json" = "application/json; charset=utf-8"; ".webmanifest" = "application/manifest+json"
   ".svg" = "image/svg+xml"; ".png" = "image/png"; ".jpg" = "image/jpeg"; ".jpeg" = "image/jpeg"
   ".wasm" = "application/wasm"; ".task" = "application/octet-stream"; ".tflite" = "application/octet-stream"
-  ".md" = "text/plain; charset=utf-8"
+  ".md" = "text/plain; charset=utf-8"; ".woff2" = "font/woff2"
 }
 
 # Try the port, then the next few if it's taken.

@@ -141,10 +141,14 @@ const dark = parseVars(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(css)?.[1]
 
 const TEXT_PAIRS = [
   ["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"], ["accent", "surface"],
-  ["accent-ink", "accent"], ["ok", "surface"], ["ok", "ok-bg"], ["warn", "warn-bg"], ["warn", "surface"],
+  ["accent-ink", "accent"], ["accent-ink", "accent-2"], ["ok", "surface"], ["ok", "ok-bg"], ["warn", "warn-bg"], ["warn", "surface"],
   ["danger", "surface"], ["danger", "danger-bg"], ["ink", "notice-bg"], ["ink", "track"], ["ink", "surface"],
+  ["ink", "surface-2"], ["muted", "surface-2"], ["muted", "track"], ["gold-ink", "surface"], ["gold-ink", "bg"], ["gold-ink", "surface-2"],
 ];
-const GRAPHIC_PAIRS = [["focus", "surface"], ["accent", "surface"], ["band", "track"], ["now", "track"], ["ink", "track"]];
+const GRAPHIC_PAIRS = [
+  ["focus", "surface"], ["focus", "bg"], ["accent", "surface"], ["band", "track"], ["band", "surface"], ["now", "track"], ["now", "surface"],
+  ["ink", "track"], ["gold", "track"], ["gold", "surface"], ["edge", "surface"], ["edge", "bg"],
+];
 
 for (const [name, palette] of [["light", light], ["dark", dark]]) {
   test(`${name} theme text meets WCAG AA (4.5:1)`, () => {
@@ -163,4 +167,21 @@ for (const [name, palette] of [["light", light], ["dark", dark]]) {
 
 test("both themes define the same colour names", () => {
   assert.deepEqual(Object.keys(light).sort(), Object.keys(dark).sort());
+});
+
+// ---- Fonts -------------------------------------------------------------
+
+test("every font file is cached for offline use and listed with its SHA-256 in the notices", async () => {
+  const { createHash } = await import("node:crypto");
+  const notices = read("THIRD-PARTY-NOTICES.md");
+  const sw = read("sw.js");
+  const fonts = filesUnder("fonts").filter((f) => f.endsWith(".woff2"));
+  assert.ok(fonts.length > 0, "fonts are vendored");
+  for (const f of fonts) {
+    const sha = createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");
+    assert.ok(notices.includes(`${f}`) && notices.includes(sha), `${f} is listed with SHA-256 ${sha}`);
+    assert.ok(sw.includes(`"${f}"`), `${f} is in the service worker's shell`);
+    assert.ok(read("src/styles.css").includes(`../${f}`), `${f} is used by the stylesheet`);
+  }
+  assert.match(notices, /SIL OPEN FONT LICENSE Version 1\.1/);
 });

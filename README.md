@@ -25,7 +25,7 @@ Once the page has loaded for the first time, it keeps working offline.
 - **12- and 24-hour clock.** One setting for the whole page and every invite.
 - **Invite text.** A plain-text invite with each person's local time, including the date when it falls on another day.
 - **Calendar file (.ics).** See the decision below.
-- **Themes.** Light, dark, or matching the system, remembered on this device.
+- **Themes.** Light (map-paper cream and navy ink, like an antique atlas), dark (a night-sky chart in navy, cream and gold), or matching the system, remembered on this device.
 - **Sound.** An optional soft chime when a milestone is reached (shared time found, invite copied). Off by default.
 
 ## Calendar file: the choice
@@ -54,8 +54,9 @@ Set `CHROME_PATH` if the browser is somewhere unusual. `npm test` runs all three
 - `src/app.js`: the page logic (wiring only)
 - `src/core/`: pure logic (time, planner, format, ics, store, zones), with no DOM
 - `src/data/zones.js`: the fallback zone list
-- `src/effects.js`: particles, the chime and count-ups (all off under reduced motion)
+- `src/effects.js`: star bursts, the chime and count-ups (all off under reduced motion)
 - `sw.js`, `manifest.webmanifest`, `icon.svg`: offline use and installation
+- `fonts/`: the two typefaces, Libre Bodoni and Public Sans (SIL Open Font License; files and SHA-256 in `THIRD-PARTY-NOTICES.md`)
 - `scripts/`: the local server, type check and browser test runner
 
 ## Limits

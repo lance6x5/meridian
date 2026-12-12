@@ -1,6 +1,6 @@
 /* Meridian · © 2026 Silverlight DevTech. All rights reserved. */
 // @ts-check
-// Celebration and motion: particle bursts, a soft chime, and count-ups.
+// Celebration and motion: bursts of small stars, a soft chime, and count-ups.
 // Everything here stops or shows the final state when the system asks for
 // reduced motion.
 
@@ -18,7 +18,7 @@ let particles = [];
 let running = false;
 
 /**
- * Burst of dots from a point on the screen, drawn on a full-page canvas.
+ * Burst of small four-pointed stars from a point on the screen, drawn on a full-page canvas.
  * @param {HTMLCanvasElement} canvas
  * @param {number} x
  * @param {number} y
@@ -28,8 +28,8 @@ export function burst(canvas, x, y, colors) {
   if (reducedMotion()) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  for (let i = 0; i < 42; i++) {
-    const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
+  for (let i = 0; i < 32; i++) {
+    const angle = (Math.PI * 2 * i) / 32 + Math.random() * 0.2;
     const speed = 3 + Math.random() * 5;
     particles.push({
       x,
@@ -70,9 +70,7 @@ function frame(canvas, ctx) {
     p.life -= 0.022;
     ctx.globalAlpha = Math.max(0, p.life);
     ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+    star(ctx, p.x, p.y, p.size * 1.6);
   }
   ctx.globalAlpha = 1;
   if (particles.length > 0) requestAnimationFrame(() => frame(canvas, ctx));
@@ -80,6 +78,28 @@ function frame(canvas, ctx) {
     running = false;
     ctx.clearRect(0, 0, w, h);
   }
+}
+
+/**
+ * A four-pointed star, like the points of a compass rose or a star on a chart.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ */
+function star(ctx, x, y, r) {
+  const k = r * 0.28;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x + k, y - k);
+  ctx.lineTo(x + r, y);
+  ctx.lineTo(x + k, y + k);
+  ctx.lineTo(x, y + r);
+  ctx.lineTo(x - k, y + k);
+  ctx.lineTo(x - r, y);
+  ctx.lineTo(x - k, y - k);
+  ctx.closePath();
+  ctx.fill();
 }
 
 /** @type {AudioContext | null} */

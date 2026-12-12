@@ -21,7 +21,12 @@ import { burst, chime, countTo, reducedMotion } from "./effects.js";
 
 const STORAGE_KEY = "meridian.v1";
 const MAX_PLACES = 8;
-const COLORS = ["#a99cff", "#5b4bdb", "#ffd58a", "#7fd6c2"];
+
+/** Spark colours for celebrations, read from the current theme. @returns {string[]} */
+function sparkColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return ["--fx-1", "--fx-2", "--fx-3"].map((n) => cs.getPropertyValue(n).trim()).filter(Boolean);
+}
 
 /** @param {string} id @returns {any} */
 const $ = (id) => {
@@ -48,6 +53,16 @@ function h(tag, attrs = {}, ...kids) {
   }
   for (const kid of kids) if (kid) node.append(kid);
   return node;
+}
+
+/**
+ * A copy of one of the page's inline SVG icons (kept in <template id="icon-...">).
+ * @param {string} name
+ * @returns {Node}
+ */
+function icon(name) {
+  const t = /** @type {HTMLTemplateElement} */ ($(`icon-${name}`));
+  return /** @type {Element} */ (t.content.firstElementChild).cloneNode(true);
 }
 
 /** @type {State} */
@@ -148,7 +163,7 @@ function renderTop() {
   $("clock").value = S.clock;
   const sound = $("sound");
   sound.setAttribute("aria-pressed", String(S.sound));
-  sound.textContent = S.sound ? "Sound on" : "Sound off";
+  $("sound-label").textContent = S.sound ? "Sound on" : "Sound off";
   document.documentElement.dataset.theme = resolvedTheme();
 }
 
@@ -187,21 +202,24 @@ function renderPlaces() {
         "aria-label": `Working hours end for ${city}, hour from 0 to 24`,
       }),
     );
+    // Set like an atlas index entry: number, name, dotted leader, local time.
     li.append(
       h("div", { class: "place-head" },
-        h("div", {},
+        h("span", { class: "place-no", "aria-hidden": true, text: String(i + 1).padStart(2, "0") }),
+        h("div", { class: "place-name" },
           h("strong", { text: city }),
           " ",
           h("span", { class: "muted", text: `${p.zone} · ${utcLabel(p.zone, Date.now())}` }),
         ),
+        h("span", { class: "leader", "aria-hidden": true }),
         h("div", { class: "place-now muted", "data-now-zone": p.zone }),
-        i === 0 ? h("span", { class: "tag", text: "Reference: dates and the timeline use this place" }) : null,
+        i === 0 ? h("span", { class: "tag ref-tag" }, icon("ref"), "Reference: dates and the timeline use this place") : null,
       ),
       h("div", { class: "hours" }, fieldStart, fieldEnd,
         h("p", { class: "field-error", role: "alert", "data-error-for": p.id })),
       h("div", { class: "place-actions" },
-        i > 0 ? h("button", { type: "button", class: "btn ghost", "data-act": "ref", "data-id": p.id, "aria-label": `Make ${city} the reference place`, text: "Make reference" }) : null,
-        h("button", { type: "button", class: "btn ghost danger", "data-act": "remove", "data-id": p.id, "aria-label": `Remove ${city}`, text: "Remove" }),
+        i > 0 ? h("button", { type: "button", class: "btn ghost", "data-act": "ref", "data-id": p.id, "aria-label": `Make ${city} the reference place` }, icon("ref"), "Make reference") : null,
+        h("button", { type: "button", class: "btn ghost danger", "data-act": "remove", "data-id": p.id, "aria-label": `Remove ${city}` }, icon("remove"), "Remove"),
       ),
     );
     list.append(li);
@@ -419,28 +437,49 @@ function renderChart() {
   // Milestone: the first time this date has shared hours.
   if (lastShared === 0 && shared > 0) {
     const r = $("shared-hours").getBoundingClientRect();
-    burst($("fx"), r.left + r.width / 2, r.top + r.height / 2, COLORS);
+    burst($("fx"), r.left + r.width / 2, r.top + r.height / 2, sparkColors());
     if (S.sound) chime();
   }
   lastShared = shared;
 
-  // Hour ticks, every two hours on the reference clock.
+  // Hour ticks, every three hours on the reference clock (every six on narrow
+  // screens), and the longitude
+  // bands behind the rows: odd hours shaded, a stronger meridian every six.
   const ticks = [];
+  /** @type {{ x: number, hour: number }[]} */
+  const hours = [];
   for (let k = 0; k < day.steps; k++) {
     const lp = localParts(ref, day.start + k * 15 * MIN);
-    if (lp.minute === 0 && lp.hour % 2 === 0) {
-      const tick = h("span", { class: "tick", text: hourText(lp.hour, S.clock) });
+    if (lp.minute !== 0) continue;
+    hours.push({ x: k / day.steps, hour: lp.hour });
+    if (lp.hour % 3 === 0) {
+      const tick = h("span", { class: lp.hour % 6 === 0 ? "tick" : "tick minor", text: hourText(lp.hour, S.clock) });
       tick.style.setProperty("--x", String(k / day.steps));
       ticks.push(tick);
     }
   }
+  const lon = h("div", { class: "lon-layer", "aria-hidden": true });
+  hours.forEach((mark, j) => {
+    const next = hours[j + 1]?.x ?? 1;
+    if (mark.hour % 2 === 1) {
+      const stripe = h("span", { class: "lon" });
+      stripe.style.setProperty("--l", String(mark.x));
+      stripe.style.setProperty("--w", String(next - mark.x));
+      lon.append(stripe);
+    }
+    if (mark.hour % 6 === 0 && mark.x > 0) {
+      const line = h("span", { class: "mer" });
+      line.style.setProperty("--x", String(mark.x));
+      lon.append(line);
+    }
+  });
 
   const axis = h("div", { class: "axis", "aria-hidden": true },
     h("div", { class: "row-label" }),
     h("div", { class: "axis-track" }, ...ticks),
   );
 
-  const rows = h("div", { class: "rows" });
+  const rows = h("div", { class: "rows" }, lon);
   S.places.forEach((p, i) => {
     const row = h("div", { class: "row" },
       h("div", { class: "row-label" },
@@ -596,7 +635,7 @@ function renderShare() {
 /** @param {HTMLElement} el */
 function celebrate(el) {
   const r = el.getBoundingClientRect();
-  burst($("fx"), r.left + r.width / 2, r.top + r.height / 2, COLORS);
+  burst($("fx"), r.left + r.width / 2, r.top + r.height / 2, sparkColors());
   if (S.sound) chime();
   el.classList.add("done");
   setTimeout(() => el.classList.remove("done"), 1600);

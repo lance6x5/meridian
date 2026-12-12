@@ -4,7 +4,7 @@
 // Every path is relative to the service worker's own folder, so the app works
 // at the root of a site and under a sub-path such as /meridian/.
 
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `meridian-${VERSION}`;
 const SHELL = [
   "./",
@@ -22,6 +22,11 @@ const SHELL = [
   "src/core/store.js",
   "src/core/zones.js",
   "src/data/zones.js",
+  "fonts/libre-bodoni-latin-400-normal.woff2",
+  "fonts/libre-bodoni-latin-400-italic.woff2",
+  "fonts/libre-bodoni-latin-600-normal.woff2",
+  "fonts/public-sans-latin-400-normal.woff2",
+  "fonts/public-sans-latin-600-normal.woff2",
 ];
 
 self.addEventListener("install", (event) => {
